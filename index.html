@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>多通貨 為替変換ツール</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #f5f5f5;
+    text-align: center;
+    padding: 20px;
+  }
+  h1 {
+    color: #333;
+    font-size: 1.4rem;
+  }
+  .container {
+    background: #fff;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    display: inline-block;
+    max-width: 320px;
+    width: 100%;
+  }
+  select, input, button {
+    padding: 10px;
+    margin: 6px 0;
+    font-size: 1rem;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  button {
+    background-color: #4CAF50;
+    border: none;
+    color: white;
+    border-radius: 4px;
+  }
+  button:hover {
+    background-color: #45a049;
+  }
+  #errorArea {
+    color: red;
+    margin-top: 10px;
+    min-height: 18px;
+  }
+</style>
+</head>
+<body>
+
+<h1>多通貨 為替変換ツール</h1>
+
+<div class="container">
+  <label>金額</label>
+  <input id="amountInput" type="number" placeholder="金額を入力">
+
+  <label>変換元通貨</label>
+  <select id="fromCurrency">
+    <option value="USD" selected>USD</option>
+    <option value="JPY">JPY</option>
+    <option value="EUR">EUR</option>
+    <option value="GBP">GBP</option>
+    <option value="AUD">AUD</option>
+    <option value="CAD">CAD</option>
+  </select>
+
+  <label>変換先通貨</label>
+  <select id="toCurrency">
+    <option value="JPY" selected>JPY</option>
+    <option value="USD">USD</option>
+    <option value="EUR">EUR</option>
+    <option value="GBP">GBP</option>
+    <option value="AUD">AUD</option>
+    <option value="CAD">CAD</option>
+  </select>
+
+  <button id="fetchRateBtn">最新レートで変換</button>
+
+  <div id="resultArea" style="margin-top:10px; font-weight:bold;"></div>
+  <div id="errorArea"></div>
+</div>
+
+<script>
+  const fetchRateBtn = document.getElementById('fetchRateBtn');
+  const errorArea = document.getElementById('errorArea');
+  const resultArea = document.getElementById('resultArea');
+
+  function showCalcError(msg) {
+    errorArea.textContent = msg;
+  }
+  function clearCalcError() {
+    errorArea.textContent = '';
+  }
+
+  fetchRateBtn.onclick = function() {
+    clearCalcError();
+    resultArea.textContent = '';
+
+    const amount = parseFloat(document.getElementById('amountInput').value);
+    const from = document.getElementById('fromCurrency').value;
+    const to = document.getElementById('toCurrency').value;
+
+    if (isNaN(amount)) {
+      showCalcError("金額を入力してください");
+      return;
+    }
+
+    fetch(`https://open.er-api.com/v6/latest/${from}`)
+      .then(res => res.json())
+      .then(data => {
+        if (data && data.rates && data.rates[to]) {
+          const rate = data.rates[to];
+          const converted = (amount * rate).toFixed(2);
+          resultArea.textContent = `${amount} ${from} = ${converted} ${to}（レート: ${rate}）`;
+        } else {
+          showCalcError('為替レートの取得に失敗しました');
+        }
+      })
+      .catch(() => {
+        showCalcError('為替レートの取得に失敗しました');
+      });
+  };
+</script>
+
+</body>
+</html>
